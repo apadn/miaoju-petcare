@@ -1,0 +1,17 @@
+services:
+  petcare:
+    build: .
+    image: miaoju-petcare:latest
+    container_name: miaoju-petcare
+    ports:
+      # 宿主机端口可改，如 8080:8000
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - TZ=Asia/Shanghai
+      # 可覆盖数据目录（一般不需要改，保持与 volume 一致）
+      - DATA_DIR=/app/data
+      # 后台巡检间隔（秒），默认 30 分钟检查一次提醒与自动备份
+      - SCHEDULER_INTERVAL=1800
+    restart: unless-stopped

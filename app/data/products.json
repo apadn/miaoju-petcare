@@ -1,0 +1,142 @@
+[
+  {
+    "brand": "渴望 Orijen",
+    "name": "六种鱼全价猫粮",
+    "category": "主粮",
+    "spec": "1.8kg",
+    "barcode": "6900000000011",
+    "price": 398,
+    "shelf_life_days": 540,
+    "aliases": ["orijen", "渴望", "六种鱼", "cat food"]
+  },
+  {
+    "brand": "渴望 Orijen",
+    "name": "鸡肉全价猫粮",
+    "category": "主粮",
+    "spec": "5.4kg",
+    "barcode": "6900000000028",
+    "price": 958,
+    "shelf_life_days": 540,
+    "aliases": ["orijen", "渴望", "鸡肉"]
+  },
+  {
+    "brand": "爱肯拿 Acana",
+    "name": "海洋盛宴全价猫粮",
+    "category": "主粮",
+    "spec": "1.8kg",
+    "barcode": "6900000000035",
+    "price": 328,
+    "shelf_life_days": 540,
+    "aliases": ["acana", "爱肯拿", "海洋盛宴"]
+  },
+  {
+    "brand": "皇家 Royal Canin",
+    "name": "室内成猫粮 IN27",
+    "category": "主粮",
+    "spec": "2kg",
+    "barcode": "6900000000042",
+    "price": 189,
+    "shelf_life_days": 540,
+    "aliases": ["royal canin", "皇家", "in27", "室内成猫"]
+  },
+  {
+    "brand": "冠能 Pro Plan",
+    "name": "成猫去毛球配方猫粮",
+    "category": "主粮",
+    "spec": "2.5kg",
+    "barcode": "6900000000059",
+    "price": 228,
+    "shelf_life_days": 540,
+    "aliases": ["pro plan", "冠能", "去毛球"]
+  },
+  {
+    "brand": "网易严选",
+    "name": "全价冻干双拼猫粮",
+    "category": "主粮",
+    "spec": "1.8kg",
+    "barcode": "6900000000066",
+    "price": 129,
+    "shelf_life_days": 540,
+    "aliases": ["网易严选", "冻干双拼"]
+  },
+  {
+    "brand": "麦富迪 Myfoodie",
+    "name": "冻干双拼成猫粮",
+    "category": "主粮",
+    "spec": "2kg",
+    "barcode": "6900000000073",
+    "price": 99,
+    "shelf_life_days": 540,
+    "aliases": ["myfoodie", "麦富迪", "冻干双拼"]
+  },
+  {
+    "brand": "希宝 Sheba",
+    "name": "金罐吞拿鱼猫罐头",
+    "category": "罐头",
+    "spec": "85g",
+    "barcode": "6900000000080",
+    "price": 9.9,
+    "shelf_life_days": 730,
+    "aliases": ["sheba", "希宝", "金罐", "吞拿鱼"]
+  },
+  {
+    "brand": "凯锐思",
+    "name": "白肉猫罐头",
+    "category": "罐头",
+    "spec": "170g",
+    "barcode": "6900000000097",
+    "price": 7.5,
+    "shelf_life_days": 730,
+    "aliases": ["凯锐思", "白肉", "罐头"]
+  },
+  {
+    "brand": "珍致 Fancy Feast",
+    "name": "白金罐猫罐头",
+    "category": "罐头",
+    "spec": "80g",
+    "barcode": "6900000000103",
+    "price": 8.5,
+    "shelf_life_days": 730,
+    "aliases": ["fancy feast", "珍致", "白金罐"]
+  },
+  {
+    "brand": "顽皮 Wanpy",
+    "name": "鸡肉条猫零食",
+    "category": "零食",
+    "spec": "100g",
+    "barcode": "6900000000110",
+    "price": 19.9,
+    "shelf_life_days": 540,
+    "aliases": ["wanpy", "顽皮", "鸡肉条", "零食"]
+  },
+  {
+    "brand": "朗诺",
+    "name": "冻干鸡胸肉猫零食",
+    "category": "零食",
+    "spec": "200g",
+    "barcode": "6900000000127",
+    "price": 45,
+    "shelf_life_days": 540,
+    "aliases": ["朗诺", "冻干", "鸡胸肉"]
+  },
+  {
+    "brand": "卫仕",
+    "name": "化毛膏营养膏",
+    "category": "营养品",
+    "spec": "120g",
+    "barcode": "6900000000134",
+    "price": 58,
+    "shelf_life_days": 540,
+    "aliases": ["卫仕", "化毛膏", "营养膏"]
+  },
+  {
+    "brand": "麦德氏 IN-PLUS",
+    "name": "猫用羊奶粉",
+    "category": "营养品",
+    "spec": "300g",
+    "barcode": "6900000000141",
+    "price": 88,
+    "shelf_life_days": 540,
+    "aliases": ["麦德氏", "in-plus", "羊奶粉"]
+  }
+]
