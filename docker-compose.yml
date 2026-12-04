@@ -1,7 +1,7 @@
 services:
   petcare:
     build: .
-    image: miaoju-petcare:latest
+    image: ghcr.io/apadn/miaoju-petcare:latest
     container_name: miaoju-petcare
     ports:
       # 宿主机端口可改，如 8080:8000
