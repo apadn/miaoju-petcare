@@ -20,7 +20,7 @@ from .db import (
 )
 from .lookup import lookup
 from .notify import dispatch
-from .utils import now_str
+from .utils import APP_VERSION, now_str
 
 router = APIRouter(prefix="/api", tags=["system"])
 
@@ -31,7 +31,7 @@ SETTING_KEYS = set(DEFAULT_SETTINGS.keys())
 
 @router.get("/health")
 def health():
-    return {"status": "ok", "time": now_str(), "app": "miaoju-petcare"}
+    return {"status": "ok", "time": now_str(), "app": "miaoju-petcare", "version": APP_VERSION}
 
 
 # ---------------- 设置 ----------------

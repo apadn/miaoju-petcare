@@ -76,6 +76,12 @@ ul { margin: 0; padding: 0; list-style: none; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.2; }
 .brand-text strong { font-family: var(--serif); font-size: 21px; letter-spacing: .08em; }
 .brand-text em { font-style: normal; font-size: 11px; color: var(--muted); letter-spacing: .32em; }
+.brand-version {
+  display: inline-block; margin-left: 8px; padding: 1px 5px;
+  border-radius: 6px; background: rgba(221, 117, 73, .1);
+  color: var(--accent-strong); font-size: 9px; letter-spacing: .02em;
+  white-space: nowrap; vertical-align: 1px;
+}
 
 .nav { display: flex; flex-direction: column; gap: 4px; }
 .nav a {

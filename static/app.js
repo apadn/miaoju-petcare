@@ -32,6 +32,7 @@ const STATUS_CLASS = { 正常: 'ok', 一般: 'warn', 异常: 'danger', 好转: '
 
 /* ================= 基础工具 ================= */
 const STATE = {
+  version: '1.1.0',
   auth: { initialized: true, authenticated: false, username: '' },
   pets: [],
   settings: {},
@@ -114,6 +115,15 @@ async function api(path, { method = 'GET', body, form } = {}) {
 async function refreshAuth() {
   STATE.auth = await api('/api/auth/status');
   return STATE.auth;
+}
+
+async function refreshVersion() {
+  const data = await api('/api/health');
+  if (!data || !data.version) return;
+  STATE.version = data.version;
+  document.querySelectorAll('[data-app-version]').forEach((node) => {
+    node.textContent = `v${data.version}`;
+  });
 }
 
 function toast(message, type = 'ok') {
@@ -1213,7 +1223,7 @@ async function viewSettings() {
     </section>
 
     <section class="card settings-section">
-      <div class="card-head"><h2>关于</h2><span class="badge soft">v1.1</span></div>
+      <div class="card-head"><h2>关于</h2><span class="badge soft" data-app-version>v${esc(STATE.version)}</span></div>
       <p class="muted small" style="line-height:1.9">
         喵居 · 宠物管家是自托管的宠物日常管理系统。所有数据保存在容器挂载的 <code>data/</code> 目录中，
         包括 SQLite 数据库、上传图片与自动备份。建议定期导出 ZIP 保存到其他设备。
@@ -1921,6 +1931,11 @@ document.addEventListener('change', (event) => {
 window.addEventListener('hashchange', () => { render(); });
 
 async function boot() {
+  try {
+    await refreshVersion();
+  } catch (err) {
+    console.error(err);
+  }
   try {
     await refreshAuth();
   } catch (err) {

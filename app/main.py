@@ -11,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from . import api_health, api_inventory, api_pets, api_plan, api_system, auth
 from .db import UPLOAD_DIR, get_db, init_db, init_dirs
 from .scheduler import scheduler_loop
+from .utils import APP_VERSION
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 
@@ -27,7 +28,7 @@ async def lifespan(app: FastAPI):
         await task
 
 
-app = FastAPI(title="喵居宠物管家", version="1.1.0", lifespan=lifespan)
+app = FastAPI(title="喵居宠物管家", version=APP_VERSION, lifespan=lifespan)
 
 
 @app.middleware("http")
