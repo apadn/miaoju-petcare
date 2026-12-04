@@ -25,7 +25,7 @@ function fakeEl() {
 }
 
 const DATA = {
-  '/api/health': { status: 'ok', app: 'miaoju-petcare', version: '1.1.1' },
+  '/api/health': { status: 'ok', app: 'miaoju-petcare', version: '1.1.2' },
   '/api/auth/status': { initialized: true, authenticated: true, username: '奶糖妈' },
   '/api/pets': [
     { id: 1, name: '奶糖', species: '猫', breed: '英短蓝猫', gender: '母', birthday: '2023-05-01',

@@ -89,7 +89,7 @@ def run():
 
         code, body = request("GET", "/api/health")
         assert code == 200 and body["status"] == "ok", (code, body)
-        assert body["version"] == "1.1.1", body
+        assert body["version"] == "1.1.2", body
 
         # 认证：未登录禁止访问业务接口
         code, body = request("GET", "/api/pets")
