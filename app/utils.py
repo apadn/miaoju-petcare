@@ -3,7 +3,7 @@
 from datetime import date, datetime, timedelta
 from typing import Optional
 
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.1.1"
 
 
 def today() -> date:

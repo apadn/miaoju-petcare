@@ -32,7 +32,7 @@ const STATUS_CLASS = { 正常: 'ok', 一般: 'warn', 异常: 'danger', 好转: '
 
 /* ================= 基础工具 ================= */
 const STATE = {
-  version: '1.1.0',
+  version: '1.1.1',
   auth: { initialized: true, authenticated: false, username: '' },
   pets: [],
   settings: {},
