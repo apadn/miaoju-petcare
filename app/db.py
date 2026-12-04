@@ -1,6 +1,7 @@
 """SQLite 数据层：目录、连接、建表与幂等迁移。"""
 
 import os
+import secrets
 import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
@@ -11,6 +12,8 @@ DATA_DIR = Path(os.environ.get("DATA_DIR") or (BASE_DIR / "data")).resolve()
 DB_PATH = DATA_DIR / "petcare.db"
 UPLOAD_DIR = DATA_DIR / "uploads"
 BACKUP_DIR = DATA_DIR / "backups"
+
+PRIVATE_SETTINGS = {"auth_secret"}
 
 # 所有可配置项与默认值；GET /api/settings 永远返回完整键集合
 DEFAULT_SETTINGS = {
@@ -141,6 +144,13 @@ CREATE TABLE IF NOT EXISTS notifications (
     created_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS settings (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL DEFAULT ''
@@ -235,10 +245,18 @@ def init_db() -> None:
             conn.execute(
                 "INSERT OR IGNORE INTO settings(key, value) VALUES(?, ?)", (key, value)
             )
+        if not conn.execute(
+            "SELECT 1 FROM settings WHERE key = 'auth_secret'"
+        ).fetchone():
+            conn.execute(
+                "INSERT INTO settings(key, value) VALUES('auth_secret', ?)",
+                (secrets.token_hex(32),),
+            )
 
 
 def read_settings(conn: sqlite3.Connection) -> dict:
     values = dict(DEFAULT_SETTINGS)
     for row in conn.execute("SELECT key, value FROM settings"):
-        values[row["key"]] = row["value"]
+        if row["key"] not in PRIVATE_SETTINGS:
+            values[row["key"]] = row["value"]
     return values

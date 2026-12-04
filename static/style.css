@@ -625,3 +625,18 @@ code { background: var(--surface-2); padding: 1px 6px; border-radius: 6px; font-
 .tl-time { display: inline-flex; align-items: center; gap: 4px; }
 .tl-time .icon { width: 12px; height: 12px; opacity: .7; }
 .brand-mark img { width: 26px; height: 26px; display: block; }
+
+/* ---------- 登录 / 注册 ---------- */
+body.auth-mode .sidebar,
+body.auth-mode .tabbar,
+body.auth-mode .mobile-top { display: none !important; }
+body.auth-mode .main { margin-left: 0; width: 100%; }
+.auth-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 32px 18px; }
+.auth-card { width: min(420px, 100%); padding: 32px; }
+.auth-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 26px; }
+.auth-brand img { width: 42px; height: 42px; display: block; }
+.auth-brand strong { display: block; font-size: 18px; }
+.auth-brand em { font-style: normal; font-size: 12px; color: var(--ink-soft); }
+.auth-card h1 { font-size: 24px; margin: 0 0 8px; }
+.auth-form { display: grid; gap: 14px; margin-top: 22px; }
+.auth-form .btn { width: 100%; }

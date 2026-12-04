@@ -25,6 +25,7 @@ function fakeEl() {
 }
 
 const DATA = {
+  '/api/auth/status': { initialized: true, authenticated: true, username: '奶糖妈' },
   '/api/pets': [
     { id: 1, name: '奶糖', species: '猫', breed: '英短蓝猫', gender: '母', birthday: '2023-05-01',
       weight: 4.35, photo: '', note: '', archived: 0, created_at: '2026-01-01 10:00:00',
@@ -142,6 +143,7 @@ const checks = [
   ['viewCalendar', []],
   ['viewStats', []],
   ['viewSettings', []],
+  ['authScreen', []],
   ['petForm', [null]],
   ['foodForm', [null, { brand: '渴望', name: '六种鱼' }]],
   ['healthForm', [null, 'deworm_internal']],

@@ -5,6 +5,7 @@
 
 不会污染项目 data/ 目录；任一步失败立即抛出并以非 0 退出。
 """
+import http.cookiejar
 import json
 import os
 import subprocess
@@ -19,6 +20,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HOST = "127.0.0.1"
 PORT = 8791
 BASE = f"http://{HOST}:{PORT}"
+JAR = http.cookiejar.CookieJar()
+OPENER = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(JAR))
 
 
 def request(method, path, payload=None):
@@ -28,7 +31,7 @@ def request(method, path, payload=None):
         data = json.dumps(payload).encode()
     req = urllib.request.Request(BASE + path, data=data, headers=headers, method=method)
     try:
-        with urllib.request.urlopen(req, timeout=15) as resp:
+        with OPENER.open(req, timeout=15) as resp:
             raw = resp.read()
             try:
                 return resp.status, json.loads(raw.decode()) if raw else None
@@ -54,7 +57,7 @@ def upload(path, filename, content, field="file"):
         headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
     )
     try:
-        with urllib.request.urlopen(req, timeout=20) as resp:
+        with OPENER.open(req, timeout=20) as resp:
             return resp.status, json.loads(resp.read().decode())
     except urllib.error.HTTPError as exc:
         return exc.code, exc.read().decode("utf-8", "replace")
@@ -86,6 +89,26 @@ def run():
 
         code, body = request("GET", "/api/health")
         assert code == 200 and body["status"] == "ok", (code, body)
+
+        # 认证：未登录禁止访问业务接口
+        code, body = request("GET", "/api/pets")
+        assert code == 401, (code, body)
+        code, status = request("GET", "/api/auth/status")
+        assert code == 200 and status == {"initialized": False, "authenticated": False, "username": None}, status
+
+        # 首个用户注册，重复注册被拒绝
+        code, account = request("POST", "/api/auth/register", {"username": "奶糖妈", "password": "petcare-2026"})
+        assert code == 200 and account["username"] == "奶糖妈", (code, account)
+        code, status = request("GET", "/api/auth/status")
+        assert code == 200 and status["initialized"] and status["authenticated"], status
+        code, resp = request("POST", "/api/auth/register", {"username": "别人", "password": "petcare-2026"})
+        assert code == 403, (code, resp)
+        print("AUTH_REGISTER_OK")
+
+        # 设置接口不泄露签名密钥
+        code, settings = request("GET", "/api/settings")
+        assert code == 200 and "auth_secret" not in settings, settings
+        print("AUTH_SECRET_HIDDEN_OK")
 
         # 宠物
         code, cat = request("POST", "/api/pets", {
@@ -261,6 +284,19 @@ def run():
         assert code == 200, (code, deleted)
         code, foods = request("GET", "/api/foods")
         assert code == 200 and foods == [], foods
+
+        # 登出后业务接口不可访问，重新登录恢复
+        code, resp = request("POST", "/api/auth/logout")
+        assert code == 200, (code, resp)
+        code, status = request("GET", "/api/auth/status")
+        assert code == 200 and status["initialized"] and not status["authenticated"], status
+        code, resp = request("GET", "/api/pets")
+        assert code == 401, (code, resp)
+        code, resp = request("POST", "/api/auth/login", {"username": "奶糖妈", "password": "wrong-pass"})
+        assert code == 401, (code, resp)
+        code, resp = request("POST", "/api/auth/login", {"username": "奶糖妈", "password": "petcare-2026"})
+        assert code == 200, (code, resp)
+        print("AUTH_LOGIN_OK")
 
         # 静态资源与图标资源
         for path in ["/", "/static/style.css", "/static/app.js",

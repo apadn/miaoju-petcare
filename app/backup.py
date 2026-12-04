@@ -10,7 +10,7 @@ from pathlib import Path
 
 from .db import BACKUP_DIR, DB_PATH, DATA_DIR, UPLOAD_DIR, init_dirs
 
-TABLES = ["pets", "foods", "health_records", "supplies", "daily_logs", "reminders", "settings"]
+TABLES = ["users", "pets", "foods", "health_records", "supplies", "daily_logs", "reminders", "settings"]
 SQLITE_HEADER = b"SQLite format 3\x00"
 
 

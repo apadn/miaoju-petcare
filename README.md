@@ -47,6 +47,11 @@ python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
 | `DATA_DIR` | `/app/data`（容器）/ `./data`（本地） | 数据目录：数据库、上传图片、备份 |
 | `TZ` | `Asia/Shanghai` | 时区，影响到期天数与提醒日期 |
 | `SCHEDULER_INTERVAL` | `1800` | 后台巡检间隔（秒），负责自动备份与提醒推送 |
+| `TRUST_PROXY` | `0` | 设为 `1` 时 Cookie 增加 `Secure` 标记，适用于 HTTPS 反代 |
+
+### 账号与登录
+
+首次打开页面会强制注册管理员账号：用户名 1~32 字符，密码至少 8 位。注册后所有业务接口都需要登录，未登录返回 401；在「设置 → 关于」可退出登录。密码以 PBKDF2 加盐哈希存储，会话使用 HMAC 签名的 HttpOnly Cookie，有效期 7 天。
 
 ---
 
@@ -54,6 +59,7 @@ python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
 
 | 模块 | 能力 |
 | --- | --- |
+| 账号登录 | 首次强制注册管理员，密码加盐哈希，签名会话，退出登录 |
 | 宠物档案 | 名称、物种、品种、性别、生日（自动算年龄）、体重、照片、备注；多只宠物独立建档 |
 | 猫粮食品 | 品牌、名称、规格、条码、价格、购买日期/渠道、生产日期、保质期、到期日、开封日期与开封后限用天数、剩余数量、每日消耗、预计吃完时间、图片 |
 | 商品查询 | 按品牌/名称/条码查询，自动填充品牌、名称、规格、参考价与图片；离线内置库优先，可选自定义 API，最后尝试 Open Food Facts |
@@ -169,6 +175,10 @@ docker compose up -d
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
 | GET | `/api/health` | 健康检查 |
+| GET | `/api/auth/status` | 认证状态 |
+| POST | `/api/auth/register` | 首次注册管理员 |
+| POST | `/api/auth/login` | 登录 |
+| POST | `/api/auth/logout` | 登出 |
 | GET/POST | `/api/pets` | 宠物列表 / 新建 |
 | GET/PUT/DELETE | `/api/pets/{id}` | 详情 / 更新 / 删除（级联其记录） |
 | GET/POST | `/api/foods` | 食品列表（支持 `pet_id/category/status/q`） / 新建 |

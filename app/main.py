@@ -4,12 +4,12 @@ import asyncio
 from contextlib import asynccontextmanager, suppress
 from pathlib import Path
 
-from fastapi import FastAPI
-from fastapi.responses import FileResponse, Response
+from fastapi import FastAPI, Request
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from . import api_health, api_inventory, api_pets, api_plan, api_system
-from .db import UPLOAD_DIR, init_db, init_dirs
+from . import api_health, api_inventory, api_pets, api_plan, api_system, auth
+from .db import UPLOAD_DIR, get_db, init_db, init_dirs
 from .scheduler import scheduler_loop
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
@@ -27,8 +27,20 @@ async def lifespan(app: FastAPI):
         await task
 
 
-app = FastAPI(title="喵居宠物管家", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="喵居宠物管家", version="1.1.0", lifespan=lifespan)
 
+
+@app.middleware("http")
+async def auth_guard(request: Request, call_next):
+    path = request.url.path
+    if path.startswith("/api/") and path != "/api/health" and not path.startswith("/api/auth/"):
+        with get_db() as conn:
+            if not auth.is_authenticated(request, conn):
+                return JSONResponse({"detail": "未登录"}, status_code=401)
+    return await call_next(request)
+
+
+app.include_router(auth.router)
 app.include_router(api_pets.router)
 app.include_router(api_inventory.router)
 app.include_router(api_health.router)

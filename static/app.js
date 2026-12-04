@@ -32,6 +32,7 @@ const STATUS_CLASS = { 正常: 'ok', 一般: 'warn', 异常: 'danger', 好转: '
 
 /* ================= 基础工具 ================= */
 const STATE = {
+  auth: { initialized: true, authenticated: false, username: '' },
   pets: [],
   settings: {},
   alerts: [],
@@ -108,6 +109,11 @@ async function api(path, { method = 'GET', body, form } = {}) {
   }
   if (res.status === 204) return null;
   return res.json();
+}
+
+async function refreshAuth() {
+  STATE.auth = await api('/api/auth/status');
+  return STATE.auth;
 }
 
 function toast(message, type = 'ok') {
@@ -1207,12 +1213,15 @@ async function viewSettings() {
     </section>
 
     <section class="card settings-section">
-      <div class="card-head"><h2>关于</h2><span class="badge soft">v1.0</span></div>
+      <div class="card-head"><h2>关于</h2><span class="badge soft">v1.1</span></div>
       <p class="muted small" style="line-height:1.9">
         喵居 · 宠物管家是自托管的宠物日常管理系统。所有数据保存在容器挂载的 <code>data/</code> 目录中，
         包括 SQLite 数据库、上传图片与自动备份。建议定期导出 ZIP 保存到其他设备。
       </p>
-      <p class="tiny" style="margin-top:10px">后台巡检间隔可通过环境变量 SCHEDULER_INTERVAL 调整（默认 1800 秒）。</p>
+      <p class="tiny" style="margin-top:10px">后台巡检间隔可通过环境变量 SCHEDULER_INTERVAL 调整（默认 1800 秒）。当前账号：${esc(STATE.auth.username)}</p>
+      <div class="settings-actions">
+        <button class="btn ghost" data-action="auth-logout">退出登录</button>
+      </div>
     </section>`;
 }
 
@@ -1775,7 +1784,61 @@ const ACTIONS = {
     const input = $('#import-file');
     if (input) input.click();
   },
+  'auth-register': async () => {
+    const username = $('#auth-username').value.trim();
+    const password = $('#auth-password').value;
+    if ($('#auth-confirm').value !== password) throw new Error('两次密码不一致');
+    await finishAuth(await api('/api/auth/register', { method: 'POST', body: { username, password } }));
+  },
+  'auth-login': async () => {
+    const username = $('#auth-username').value.trim();
+    const password = $('#auth-password').value;
+    await finishAuth(await api('/api/auth/login', { method: 'POST', body: { username, password } }));
+  },
+  'auth-logout': async () => {
+    await api('/api/auth/logout', { method: 'POST' });
+    STATE.auth = { initialized: true, authenticated: false, username: '' };
+    await renderAuth();
+  },
 };
+
+/* ================= 认证界面 ================= */
+function authScreen() {
+  const registering = !STATE.auth.initialized;
+  return `<section class="auth-wrap">
+    <div class="auth-card card">
+      <div class="auth-brand"><img src="/static/icons/icon.svg" alt=""><div><strong>喵居</strong><em>宠物管家</em></div></div>
+      <h1>${registering ? '创建管理员账号' : '登录'}</h1>
+      <p class="muted small">${registering
+        ? '首次使用需要设置账号和密码，之后访问数据都需要登录。'
+        : '请输入账号和密码继续。'}</p>
+      <div class="auth-form">
+        <label class="field"><span class="field-label">用户名</span><input id="auth-username" autocomplete="username" maxlength="32" placeholder="请输入用户名"></label>
+        <label class="field"><span class="field-label">密码</span><input id="auth-password" type="password" autocomplete="${registering ? 'new-password' : 'current-password'}" placeholder="至少 8 位"></label>
+        ${registering ? '<label class="field"><span class="field-label">确认密码</span><input id="auth-confirm" type="password" autocomplete="new-password" placeholder="再次输入密码"></label>' : ''}
+        <button class="btn accent" type="button" data-action="${registering ? 'auth-register' : 'auth-login'}">${registering ? '注册并进入' : '登录'}</button>
+      </div>
+    </div>
+  </section>`;
+}
+
+async function renderAuth() {
+  document.body.classList.add('auth-mode');
+  $('#view').innerHTML = authScreen();
+}
+
+async function enterApp() {
+  document.body.classList.remove('auth-mode');
+  try { await refreshPets(); } catch (err) { console.error(err); }
+  try { await refreshSettings(); } catch (err) { console.error(err); }
+  if (!location.hash || location.hash === '#/') location.hash = '#/dashboard';
+  await render();
+}
+
+async function finishAuth(result) {
+  STATE.auth = { initialized: true, authenticated: true, username: result.username };
+  await enterApp();
+}
 
 /* ================= 路由 ================= */
 async function routeView() {
@@ -1857,12 +1920,18 @@ document.addEventListener('change', (event) => {
 
 window.addEventListener('hashchange', () => { render(); });
 
-(async function boot() {
-  try { await refreshPets(); } catch (err) { console.error(err); }
-  try { await refreshSettings(); } catch (err) { console.error(err); }
-  if (!location.hash) {
-    location.hash = '#/dashboard';
-  } else {
-    await render();
+async function boot() {
+  try {
+    await refreshAuth();
+  } catch (err) {
+    console.error(err);
+    STATE.auth = { initialized: true, authenticated: false, username: '' };
   }
-})();
+  if (!STATE.auth.initialized || !STATE.auth.authenticated) {
+    await renderAuth();
+    return;
+  }
+  await enterApp();
+}
+
+boot();
