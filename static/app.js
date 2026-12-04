@@ -1823,7 +1823,7 @@ function authScreen() {
         ? '首次使用需要设置账号和密码，之后访问数据都需要登录。'
         : '请输入账号和密码继续。'}</p>
       <div class="auth-form">
-        <label class="field"><span class="field-label">用户名</span><input id="auth-username" autocomplete="username" maxlength="32" placeholder="请输入用户名"></label>
+        <label class="field"><span class="field-label">用户名</span><input id="auth-username" type="text" autocomplete="username" maxlength="32" placeholder="请输入用户名"></label>
         <label class="field"><span class="field-label">密码</span><input id="auth-password" type="password" autocomplete="${registering ? 'new-password' : 'current-password'}" placeholder="至少 8 位"></label>
         ${registering ? '<label class="field"><span class="field-label">确认密码</span><input id="auth-confirm" type="password" autocomplete="new-password" placeholder="再次输入密码"></label>' : ''}
         <button class="btn accent" type="button" data-action="${registering ? 'auth-register' : 'auth-login'}">${registering ? '注册并进入' : '登录'}</button>
